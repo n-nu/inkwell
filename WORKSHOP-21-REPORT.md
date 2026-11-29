@@ -111,6 +111,9 @@ Actual commands and outcomes:
 - Final automated staging run `46305963148` for SHA
   `3af76e61e8cfb051a7c846be6bdd41e9feaf6fbb` — passed with 546 requests,
   17.527575 req/s, average 122.84 ms, p95 385.34 ms, and 0% HTTP failures.
+- Final post-merge staging run `46307460504` for SHA
+  `ab92fc8e6834da2207908faac282f493c9af6c9c` — passed with 543 requests,
+  17.283518 req/s, average 125.49 ms, p95 261.88 ms, and 0% HTTP failures.
 - Final uptime run `46306803254` — passed and returned
   `{"status":"ok","service":"inkwell-api"}`.
 - Production dispatch run `46306762386` — failed at validation because
@@ -132,6 +135,8 @@ including Docker image publication, passed.
 - Post-merge CI run: https://github.com/n-nu/inkwell/actions/runs/46304650276
 - Successful staging deployment: https://github.com/n-nu/inkwell/actions/runs/46304896174
 - Final staging deployment: https://github.com/n-nu/inkwell/actions/runs/46305963148
+- Final post-merge staging deployment:
+  https://github.com/n-nu/inkwell/actions/runs/46307460504
 - Final uptime run: https://github.com/n-nu/inkwell/actions/runs/46306803254
 - Production dispatch validation failure:
   https://github.com/n-nu/inkwell/actions/runs/46306762386
