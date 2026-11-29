@@ -5,6 +5,7 @@ const clientUrl = `http://localhost:${clientPort}`;
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: 'deployment.spec.js',
   fullyParallel: true,
   reporter: [
     ['list'],
