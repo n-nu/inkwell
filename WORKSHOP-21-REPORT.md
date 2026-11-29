@@ -28,12 +28,12 @@ available GitHub and Render evidence.
 | Requirement | Status | Evidence |
 |---|---|---|
 | Render Blueprint | PARTIAL | `render.yaml` declares staging, production, and shared `inkwell-db`; live Blueprint application and service URLs were not fully independently verified. |
-| Staging deployment | PARTIAL | Direct staging health and posts endpoints returned 200. The latest staging deployment workflow failed before deployment because required environment configuration was missing. |
+| Staging deployment | PASS | Deployment run `46304896174` passed for merge SHA `d358c8f98f4478ae244b4400c1beb826d7406a4b`, including readiness and smoke checks. |
 | Production deployment configuration | PARTIAL | `cd-production.yml` is manual and validates a full SHA and successful staging run. `PRODUCTION_URL` is configured, but the production deploy hook secret is absent. |
-| Automated staging CD | PARTIAL | Workflow exists and uses the successful CI commit SHA; latest run `46102283502` failed at required configuration validation. |
+| Automated staging CD | PASS | Merge commit `d358c8f` passed CI and automatically triggered successful staging run `46304896174`. |
 | Manual production CD | CONFIGURED, NOT EXECUTED | The workflow and production URL are configured, but the production deploy hook is missing. No production promotion was authorized or executed. |
 | Uptime monitoring | PASS | Manual run `46302399521` passed and returned `{"status":"ok","service":"inkwell-api"}`. The workflow is scheduled hourly and uses `STAGING_URL`. |
-| k6 load test | PASS | 20 VUs, 30 seconds, 520 requests, 16.619 req/s, average 175.7 ms, p95 431.56 ms, 0% HTTP failures, p95 threshold passed. |
+| k6 load test | PASS | Local test: 520 requests, p95 431.56 ms. Post-deploy workflow test: 560 requests, 18.012 req/s, average 91.47 ms, p95 267.29 ms, 0% HTTP failures. |
 | k6 stress test | BLOCKED | The staging and production services share `inkwell-db`, and stress at 300 VUs could affect the shared environment. The read-only script was not executed. |
 | Frontend deployment | PARTIAL | Frontend and direct staging API are available, but existing deployment testing found `/api/*` and SPA fallback routing defects. See `DEPLOYMENT-TEST-REPORT.md`. |
 
@@ -59,7 +59,9 @@ No deploy-hook values were retrieved or printed.
 The earlier staging deployment run failed in configuration validation because
 the staging environment configuration was initially incomplete. Both repository
 variables now exist, the staging `RENDER_DEPLOY_HOOK` is present, and the
-uptime workflow was manually rerun successfully.
+uptime workflow was manually rerun successfully. After merging PR `#7`, CI
+passed and staging deployment run `46304896174` passed for merge SHA
+`d358c8f98f4478ae244b4400c1beb826d7406a4b`.
 
 The previous deployment test established live routing issues: browser requests
 from the frontend to `/api/*` are redirected instead of rewritten, and direct
@@ -97,7 +99,10 @@ Actual commands and outcomes:
 - Live staging `GET /api/posts?page=1` — 200, empty posts array.
 - Live production `GET /api/health` — 200, expected JSON.
 - Live production `GET /api/posts?page=1` — 200, empty posts array.
-- k6 load test against staging — passed with p95 431.56 ms.
+- Local k6 load test against staging — passed with p95 431.56 ms.
+- Automated k6 load test in staging deployment run `46304896174` — passed with
+  560 requests, 18.012 req/s, average 91.47 ms, p95 267.29 ms, and 0% HTTP
+  failures.
 
 The latest successful CI run was
 `46102054086` for SHA `5c115bb16d5c6d4bb9a49630d03642d7d0227546`; all CI jobs,
@@ -108,6 +113,9 @@ including Docker image publication, passed.
 - Staging deployment run: https://github.com/n-nu/inkwell/actions/runs/46102283502
 - Successful CI run: https://github.com/n-nu/inkwell/actions/runs/46102054086
 - Manual uptime run: https://github.com/n-nu/inkwell/actions/runs/46302399521
+- Merged verification PR: https://github.com/n-nu/inkwell/pull/7
+- Post-merge CI run: https://github.com/n-nu/inkwell/actions/runs/46304650276
+- Successful staging deployment: https://github.com/n-nu/inkwell/actions/runs/46304896174
 - Staging API: https://inkwell-staging-evh1.onrender.com
 - Frontend: https://inkwell-client-lapp.onrender.com
 - Existing deployment report: `DEPLOYMENT-TEST-REPORT.md`
@@ -115,6 +123,8 @@ including Docker image publication, passed.
 Final git history:
 
 ```text
+d358c8f Merge pull request #7 from n-nu/feature/workshop21-verification
+2644430 docs: finalize Workshop 21 deployment verification
 5c115bb Merge pull request #6 from n-nu/chore/cd-workflows
 13fe67b fix(deps): override vulnerable Effect transitive dependency
 168c76e chore(cd): remove trailing blank lines from Workshop 21 files
